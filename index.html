@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⌨️ Клавагонка</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--deep:#26425A;--blue:#86A8CF;--pink:#C38EB4;--pale:#E1CBD7;--muted:#8fa8c0;--a:#7ecba6;--b:#86A8CF;--c:#C38EB4;--r:14px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--navy);color:var(--pale);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 15% -5%,rgba(134,168,207,.2) 0%,transparent 55%),radial-gradient(ellipse 60% 45% at 85% 105%,rgba(195,142,180,.22) 0%,transparent 55%),radial-gradient(ellipse 50% 70% at 50% 50%,rgba(38,66,90,.55) 0%,transparent 75%);pointer-events:none;}
+.wrap{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:2rem 1.25rem 3rem;}
+.screen{display:none;}.screen.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.logo{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:700;letter-spacing:-.02em;color:var(--pale);margin-bottom:4px;}
+.logo em{font-style:italic;color:var(--pink);}
+.tagline{font-size:13px;color:var(--muted);margin-bottom:2rem;letter-spacing:.04em;}
+.card{background:rgba(38,66,90,.32);border:1px solid rgba(134,168,207,.18);border-radius:var(--r);padding:1.3rem;margin-bottom:1rem;backdrop-filter:blur(10px);}
+.section-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:11px;}
+textarea,input[type=text]{width:100%;background:rgba(13,27,42,.75);border:1px solid rgba(134,168,207,.22);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--pale);font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;}
+textarea{resize:vertical;min-height:70px;}
+textarea:focus,input[type=text]:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(195,142,180,.15);}
+.btn{position:relative;border:none;outline:none;padding:11px 22px;border-radius:12px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;letter-spacing:.03em;overflow:hidden;transition:transform .15s,box-shadow .2s;}
+.btn::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-20deg);transition:left .5s;}
+.btn:hover::before{left:150%;}.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg,var(--pink),var(--blue));color:#0d1b2a;box-shadow:0 4px 22px rgba(195,142,180,.32);}
+.btn-primary:hover{box-shadow:0 6px 30px rgba(195,142,180,.5);transform:translateY(-1px);}
+.btn-ghost{background:rgba(38,66,90,.55);border:1px solid rgba(134,168,207,.28);color:var(--blue);}
+.btn-ghost:hover{background:rgba(134,168,207,.15);}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:.5rem;}
+.error{color:#f0a0b0;font-size:13px;margin-top:6px;min-height:18px;}
+
+/* level/lang selectors */
+.pill-group{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.pill{padding:6px 14px;border-radius:999px;border:1px solid rgba(134,168,207,.22);background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.pill.active-lang{background:rgba(134,168,207,.18);border-color:var(--blue);color:var(--pale);}
+.pill.active-A{background:rgba(126,203,166,.18);border-color:var(--a);color:var(--a);}
+.pill.active-B{background:rgba(134,168,207,.18);border-color:var(--b);color:var(--b);}
+.pill.active-C{background:rgba(195,142,180,.18);border-color:var(--c);color:var(--c);}
+
+/* phrase grid */
+.phrase-grid{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;padding-right:4px;margin-bottom:10px;}
+.phrase-grid::-webkit-scrollbar{width:4px;}.phrase-grid::-webkit-scrollbar-thumb{background:rgba(134,168,207,.3);border-radius:999px;}
+.phrase-card{padding:10px 14px;border-radius:10px;border:1px solid rgba(134,168,207,.14);background:rgba(13,27,42,.4);cursor:pointer;font-size:13px;line-height:1.5;color:var(--pale);transition:all .2s;}
+.phrase-card:hover{background:rgba(134,168,207,.12);border-color:rgba(134,168,207,.3);}
+.phrase-card.selected{border-color:var(--pink);background:rgba(195,142,180,.12);}
+.phrase-meta{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* lobby players */
+.player-list-lobby{display:flex;flex-direction:column;gap:6px;}
+.player-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(13,27,42,.5);border:1px solid rgba(134,168,207,.12);font-size:14px;animation:slideIn .2s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.host-crown{font-size:12px;margin-left:4px;}
+.empty-lobby{font-size:13px;color:var(--muted);font-style:italic;padding:8px 0;}
+
+/* countdown */
+#countdown-number{font-family:'Playfair Display',serif;font-size:8rem;text-align:center;color:var(--pink);line-height:1;animation:pulse 1s ease;}
+@keyframes pulse{0%{transform:scale(1.3);opacity:.5}100%{transform:scale(1);opacity:1}}
+
+/* race */
+#race-phrase{font-size:19px;line-height:2;letter-spacing:.025em;margin-bottom:1rem;user-select:none;min-height:58px;}
+.ch{color:rgba(134,168,207,.28);}.ch.correct{color:var(--blue);}.ch.wrong{color:#f87171;background:rgba(248,113,113,.13);border-radius:3px;}
+.ch.cursor{color:var(--pale);border-bottom:2px solid var(--pink);animation:blink .8s infinite;}
+@keyframes blink{0%,100%{border-color:var(--pink);}50%{border-color:transparent;}}
+#race-input{width:100%;font-size:16px;padding:12px 16px;border-radius:12px;border:1px solid rgba(195,142,180,.3);background:rgba(13,27,42,.8);color:var(--pale);font-family:'Courier New',monospace;outline:none;transition:border-color .2s,box-shadow .2s;}
+#race-input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(195,142,180,.15);}
+#race-input:disabled{opacity:.4;}
+#timer-live{font-size:13px;color:var(--muted);text-align:right;margin-bottom:8px;font-variant-numeric:tabular-nums;}
+
+/* progress bars */
+.prog-wrap{margin-bottom:1rem;}
+.prog-row{margin-bottom:10px;}
+.prog-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px;}
+.prog-bar{height:8px;background:rgba(13,27,42,.6);border-radius:999px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:999px;transition:width .2s ease;position:relative;}
+.prog-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:10px;background:rgba(255,255,255,.35);border-radius:999px;filter:blur(3px);}
+.finished-check{color:var(--a);font-weight:700;margin-left:6px;}
+
+/* results */
+.podium{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem;}
+.result-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:13px;border:1px solid rgba(134,168,207,.14);font-size:15px;animation:slideIn .3s ease both;}
+.result-row:nth-child(1){animation-delay:.05s}.result-row:nth-child(2){animation-delay:.12s}.result-row:nth-child(3){animation-delay:.19s}
+.result-row.gold{background:rgba(195,142,180,.16);border-color:rgba(195,142,180,.4);}
+.result-row.silver{background:rgba(134,168,207,.1);border-color:rgba(134,168,207,.3);}
+.result-row.bronze{background:rgba(38,66,90,.3);}
+.medal{font-size:22px;width:30px;text-align:center;}
+.rname{flex:1;font-weight:700;color:var(--pale);}
+.rtime{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.wpm-badge{display:inline-block;background:rgba(134,168,207,.18);color:var(--blue);font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:6px;border:1px solid rgba(134,168,207,.22);}
+
+/* leaderboard */
+.lb-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:13px;transition:background .15s;}
+.lb-row:hover{background:rgba(134,168,207,.07);}
+.lb-rank{width:24px;text-align:center;color:var(--muted);font-weight:700;font-size:12px;}
+.lb-name{flex:1;color:var(--pale);font-weight:700;}
+.lb-score{color:var(--blue);font-variant-numeric:tabular-nums;}
+.lb-wpm{color:var(--pink);font-size:12px;margin-left:4px;}
+.lb-info{color:rgba(143,168,192,.45);font-size:11px;margin-left:6px;}
+.lb-empty{font-size:13px;color:var(--muted);font-style:italic;}
+
+/* status bar */
+.status-bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:1rem;}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#f87171;flex-shrink:0;}
+.status-dot.connected{background:var(--a);}
+
+/* host badge */
+.host-note{font-size:12px;color:var(--muted);font-style:italic;margin-top:6px;}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin-bottom:1rem;}
+.tab{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(134,168,207,.18);background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;}
+.tab.active{background:rgba(134,168,207,.15);border-color:var(--blue);color:var(--pale);}
+
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(195,142,180,.7);}70%{box-shadow:0 0 0 22px rgba(195,142,180,0);}100%{box-shadow:0 0 0 0 rgba(195,142,180,0);}}
+.flash{animation:flash .65s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- JOIN -->
+<div id="screen-join" class="screen active">
+  <div class="logo">Клава<em>гонка</em></div>
+  <p class="tagline">Онлайн-соревнование ✦ Неделя информатики</p>
+  <div class="card">
+    <div class="section-label">Введи своё имя</div>
+    <input type="text" id="name-input" placeholder="Твоё имя..." maxlength="20"/>
+    <div class="error" id="join-error"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="joinGame()">Войти в игру →</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="screen-lobby" class="screen">
+  <div class="logo">Клава<em>гонка</em></div>
+  <div class="status-bar"><span class="status-dot connected" id="status-dot"></span><span id="status-text">Подключено</span></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchLobbyTab('game')" id="tab-game">⌨ Игра</button>
+    <button class="tab" onclick="switchLobbyTab('lb')" id="tab-lb">🏆 Доска лидеров</button>
+  </div>
+
+  <div id="lobby-game">
+    <!-- Phrase selector (host only) -->
+    <div class="card" id="host-controls" style="display:none">
+      <div class="section-label">Язык</div>
+      <div class="pill-group" id="lang-pills">
+        <button class="pill active-lang" onclick="setLang('ru')" id="lp-ru">🇷🇺 Русский</button>
+        <button class="pill" onclick="setLang('kz')" id="lp-kz">🇰🇿 Қазақша</button>
+      </div>
+      <div class="section-label">Уровень сложности</div>
+      <div class="pill-group" id="level-pills">
+        <button class="pill active-A" onclick="setLevel('A')" id="lvp-A">A — Лёгкий</button>
+        <button class="pill" onclick="setLevel('B')" id="lvp-B">B — Средний</button>
+        <button class="pill" onclick="setLevel('C')" id="lvp-C">C — Сложный</button>
+      </div>
+      <div class="section-label">Выберите фразу</div>
+      <div class="phrase-grid" id="phrase-grid"></div>
+      <div class="section-label">Или своя фраза</div>
+      <textarea id="custom-phrase" placeholder="Введите произвольный текст..."></textarea>
+      <p class="host-note">Ты хост — только ты выбираешь текст и запускаешь гонку</p>
+    </div>
+
+    <!-- Guest: show chosen phrase -->
+    <div class="card" id="guest-phrase-card" style="display:none">
+      <div class="section-label">Текст для набора</div>
+      <div id="chosen-phrase-display" style="font-size:15px;line-height:1.7;color:var(--pale);">Ожидание хоста...</div>
+    </div>
+
+    <!-- Players in lobby -->
+    <div class="card">
+      <div class="section-label">Игроки в комнате <span id="player-count" style="color:var(--muted)"></span></div>
+      <div class="player-list-lobby" id="lobby-players"><div class="empty-lobby">Никого нет...</div></div>
+    </div>
+
+    <div id="start-btn-wrap" style="display:none">
+      <button class="btn btn-primary" onclick="startRace()">▶ Начать гонку!</button>
+    </div>
+    <div id="waiting-msg" style="display:none;font-size:14px;color:var(--muted);padding:.5rem 0;">Ожидаем начала от хоста...</div>
+  </div>
+
+  <div id="lobby-lb" style="display:none">
+    <div class="card">
+      <div class="section-label">Лучшие результаты этой сессии</div>
+      <div id="lb-content"><div class="lb-empty">Пока нет результатов.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="screen-countdown" class="screen">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:1.5rem;">
+    <div style="font-size:1.4rem;color:var(--muted);">Приготовьтесь...</div>
+    <div id="countdown-number">3</div>
+    <div style="font-size:15px;color:var(--pale);text-align:center;max-width:400px;line-height:1.6;" id="countdown-phrase"></div>
+  </div>
+</div>
+
+<!-- RACE -->
+<div id="screen-race" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+    <div style="font-size:14px;color:var(--muted)">⌨ Гонка идёт!</div>
+    <div id="timer-live" style="margin:0">0.0 с</div>
+  </div>
+  <div class="card" id="race-card">
+    <div id="race-phrase"></div>
+    <input type="text" id="race-input"
+      placeholder="Начни печатать..."
+      autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+  </div>
+  <div class="card prog-wrap" id="progress-bars"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="logo" style="font-size:2rem;margin-bottom:4px">Финиш! 🏁</div>
+  <p style="font-size:14px;color:var(--muted);font-style:italic;margin-bottom:1.5rem" id="res-phrase"></p>
+  <div class="podium" id="podium"></div>
+  <div class="btn-row" id="results-btns"></div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+const PHRASES={
+  ru:{
+    A:[
+      {text:"Компьютер помогает людям решать задачи быстро.",note:"7 слов"},
+      {text:"Алгоритм — это последовательность чётких шагов.",note:"6 слов"},
+      {text:"Интернет соединяет людей по всему миру.",note:"7 слов"},
+      {text:"Программа — это набор команд для компьютера.",note:"7 слов"},
+      {text:"Данные хранятся на жёстком диске или в облаке.",note:"8 слов"},
+      {text:"Клавиатура и мышь — основные устройства ввода.",note:"7 слов"},
+      {text:"Процессор обрабатывает информацию с огромной скоростью.",note:"6 слов"},
+    ],
+    B:[
+      {text:"Искусственный интеллект анализирует большие объёмы данных и находит закономерности.",note:"9 слов"},
+      {text:"Программирование — это не просто навык, а способ мышления и решения проблем.",note:"12 слов"},
+      {text:"Кибербезопасность защищает личные данные пользователей от хакеров и вредоносных программ.",note:"10 слов"},
+      {text:"Облачные технологии позволяют хранить файлы онлайн и получать доступ с любого устройства.",note:"12 слов"},
+      {text:"Язык Python широко используется в анализе данных, машинном обучении и веб-разработке.",note:"11 слов"},
+      {text:"База данных — организованная коллекция информации, которую можно быстро найти и изменить.",note:"11 слов"},
+      {text:"Современные смартфоны мощнее компьютеров, которые отправили человека на Луну в 1969 году.",note:"11 слов"},
+    ],
+    C:[
+      {text:"Квантовые компьютеры используют принципы суперпозиции и запутанности для решения задач, недоступных классическим машинам.",note:"13 слов"},
+      {text:"Нейронные сети, вдохновлённые строением человеческого мозга, обучаются на миллионах примеров и распознают образы с высокой точностью.",note:"16 слов"},
+      {text:"Блокчейн — децентрализованный реестр транзакций, защищённый криптографией; каждый новый блок связан с предыдущим хэш-суммой.",note:"13 слов"},
+      {text:"Операционная система управляет аппаратными ресурсами компьютера: процессором, памятью, устройствами ввода-вывода и файловой системой.",note:"12 слов"},
+      {text:"Алгоритм сортировки quicksort в среднем работает за O(n log n) операций, что делает его одним из самых эффективных.",note:"15 слов"},
+      {text:"Машинное обучение с учителем предполагает наличие размеченных данных, тогда как обучение без учителя — самостоятельный поиск структуры.",note:"16 слов"},
+    ],
+  },
+  kz:{
+    A:[
+      {text:"Компьютер адамдарға есептерді тез шешуге көмектеседі.",note:"7 сөз"},
+      {text:"Алгоритм — нақты қадамдардың реттілігі.",note:"5 сөз"},
+      {text:"Интернет бүкіл әлем бойынша адамдарды байланыстырады.",note:"6 сөз"},
+      {text:"Бағдарлама — компьютерге арналған командалар жиыны.",note:"6 сөз"},
+      {text:"Деректер қатты дискіде немесе бұлтта сақталады.",note:"7 сөз"},
+      {text:"Пернетақта мен тышқан — негізгі енгізу құрылғылары.",note:"6 сөз"},
+      {text:"Процессор ақпаратты өте жоғары жылдамдықпен өңдейді.",note:"6 сөз"},
+    ],
+    B:[
+      {text:"Жасанды интеллект үлкен деректер көлемін талдайды және заңдылықтарды табады.",note:"9 сөз"},
+      {text:"Бағдарламалау — бұл дағды ғана емес, ойлау және мәселелерді шешу тәсілі.",note:"12 сөз"},
+      {text:"Киберқауіпсіздік пайдаланушылардың жеке деректерін хакерлерден және зиянды бағдарламалардан қорғайды.",note:"9 сөз"},
+      {text:"Бұлттық технологиялар файлдарды онлайн сақтауға және кез келген құрылғыдан қол жеткізуге мүмкіндік береді.",note:"12 сөз"},
+      {text:"Python тілі деректерді талдауда, машиналық оқытуда және веб-әзірлемеде кеңінен қолданылады.",note:"10 сөз"},
+      {text:"Дерекқор — ақпараттың ұйымдастырылған жинағы, оны жылдам табуға және өзгертуге болады.",note:"11 сөз"},
+      {text:"Заманауи смартфондар 1969 жылы адамды Айға жіберген компьютерлерден қуатты.",note:"10 сөз"},
+    ],
+    C:[
+      {text:"Кванттық компьютерлер классикалық машиналарға қолжетімсіз есептерді шешу үшін суперпозиция мен шатасу принциптерін пайдаланады.",note:"13 сөз"},
+      {text:"Адам миының құрылымынан шабыт алған нейрондық желілер миллиондаған мысалдарда оқып, бейнелерді жоғары дәлдікпен таниды.",note:"15 сөз"},
+      {text:"Блокчейн — криптографиямен қорғалған орталықтандырылмаған транзакциялар тізімі; әр жаңа блок алдыңғымен хэш-сумма арқылы байланысты.",note:"14 сөз"},
+      {text:"Операциялық жүйе компьютердің аппараттық ресурстарын басқарады: процессорды, жадты, енгізу-шығару құрылғыларын және файлдық жүйені.",note:"12 сөз"},
+      {text:"Quicksort сұрыптау алгоритмі орта есеппен O(n log n) операцияда жұмыс істейді, бұл оны ең тиімділердің біріне айналдырады.",note:"14 сөз"},
+      {text:"Бақыланатын машиналық оқыту таңбаланған деректерді қажет етеді, ал бақыланбайтын оқыту — деректер құрылымын өз бетінше іздейді.",note:"15 сөз"},
+    ],
+  },
+};
+
+let ws, myId, isHost=false, state={};
+let typed='', startTime=null, timerInterval=null;
+let currentLang='ru', currentLevel='A', selectedIdx=-1;
+
+const $=id=>document.getElementById(id);
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+
+// ── WS connection ──
+function connect(name){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}`);
+  ws.onopen=()=>{
+    ws.send(JSON.stringify({type:'join',name}));
+    $('status-dot').classList.add('connected');
+    $('status-text').textContent='Подключено';
+  };
+  ws.onclose=()=>{
+    $('status-dot').classList.remove('connected');
+    $('status-text').textContent='Соединение потеряно. Обновите страницу.';
+  };
+  ws.onmessage=e=>{
+    const msg=JSON.parse(e.data);
+    handleMessage(msg);
+  };
+}
+
+function send(msg){if(ws&&ws.readyState===1)ws.send(JSON.stringify(msg));}
+
+function handleMessage(msg){
+  switch(msg.type){
+    case 'welcome':
+      myId=msg.id; isHost=msg.isHost;
+      showScreen('screen-lobby');
+      break;
+    case 'newHost':
+      if(msg.id===myId){isHost=true;renderLobby();}
+      break;
+    case 'state':
+      state=msg.state;
+      applyState();
+      break;
+    case 'progressUpdate':
+      state.players=msg.players;
+      renderProgressBars();
+      break;
+    case 'countdown':
+      $('countdown-number').textContent=msg.count;
+      $('countdown-number').style.animation='none';
+      void $('countdown-number').offsetWidth;
+      $('countdown-number').style.animation='pulse 1s ease';
+      break;
+  }
+}
+
+function applyState(){
+  if(state.phase==='lobby'){
+    showScreen('screen-lobby');
+    renderLobby();
+  } else if(state.phase==='countdown'){
+    showScreen('screen-countdown');
+    $('countdown-phrase').textContent=state.phrase;
+  } else if(state.phase==='racing'){
+    if(!startTime){
+      startTime=state.startTime;
+      timerInterval=setInterval(()=>{
+        $('timer-live').textContent=((Date.now()-startTime)/1000).toFixed(1)+' с';
+      },100);
+    }
+    showScreen('screen-race');
+    renderRacePhrase();
+    renderProgressBars();
+    const inp=$('race-input');
+    if(!inp.disabled&&typed===''){inp.focus();}
+  } else if(state.phase==='results'){
+    clearInterval(timerInterval);
+    showScreen('screen-results');
+    renderResults();
+    renderLeaderboard(state.leaderboard);
+  }
+}
+
+// ── Join ──
+function joinGame(){
+  const name=$('name-input').value.trim();
+  $('join-error').textContent='';
+  if(!name){$('join-error').textContent='Введи имя!';return;}
+  connect(name);
+}
+$('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')joinGame();});
+
+// ── Lobby ──
+function switchLobbyTab(tab){
+  $('tab-game').classList.toggle('active',tab==='game');
+  $('tab-lb').classList.toggle('active',tab==='lb');
+  $('lobby-game').style.display=tab==='game'?'block':'none';
+  $('lobby-lb').style.display=tab==='lb'?'block':'none';
+  if(tab==='lb')renderLeaderboard(state.leaderboard||[]);
+}
+
+function renderLobby(){
+  // host controls
+  $('host-controls').style.display=isHost?'block':'none';
+  $('guest-phrase-card').style.display=isHost?'none':'block';
+  $('start-btn-wrap').style.display=isHost?'block':'none';
+  $('waiting-msg').style.display=isHost?'none':'block';
+
+  // chosen phrase for guests
+  if(!isHost){
+    $('chosen-phrase-display').textContent=state.phrase||'Ожидание хоста...';
+  }
+
+  // players
+  const el=$('lobby-players');
+  const pList=Object.entries(state.players||{});
+  $('player-count').textContent=`(${pList.length})`;
+  if(!pList.length){el.innerHTML='<div class="empty-lobby">Никого нет...</div>';return;}
+  el.innerHTML='';
+  pList.forEach(([id,p])=>{
+    const isMe=id===myId;
+    const isH=id===state.hostId;
+    const d=document.createElement('div');d.className='player-item';
+    d.innerHTML=`<span class="dot" style="background:${p.color}"></span>
+      <span style="color:${p.color};font-weight:700">${p.name}</span>
+      ${isMe?'<span style="font-size:11px;color:var(--muted);margin-left:4px">(ты)</span>':''}
+      ${isH?'<span class="host-crown">👑</span>':''}`;
+    el.appendChild(d);
+  });
+
+  // refresh phrase grid if host
+  if(isHost)renderPhraseGrid();
+}
+
+// ── Phrase picker ──
+function setLang(lang){
+  currentLang=lang;
+  ['ru','kz'].forEach(l=>$('lp-'+l).classList.toggle('active-lang',l===lang));
+  selectedIdx=-1;
+  renderPhraseGrid();
+  sendPhrase();
+}
+function setLevel(lvl){
+  currentLevel=lvl;
+  ['A','B','C'].forEach(l=>{
+    const b=$('lvp-'+l);
+    b.className='pill'+(l===lvl?' active-'+l:'');
+  });
+  selectedIdx=-1;
+  renderPhraseGrid();
+  sendPhrase();
+}
+function renderPhraseGrid(){
+  const el=$('phrase-grid');el.innerHTML='';
+  const list=PHRASES[currentLang][currentLevel];
+  list.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='phrase-card'+(i===selectedIdx?' selected':'');
+    d.innerHTML=`<div>${item.text}</div><div class="phrase-meta">${item.note}</div>`;
+    d.onclick=()=>{
+      selectedIdx=i;
+      $('custom-phrase').value=item.text;
+      renderPhraseGrid();
+      sendPhrase();
+    };
+    el.appendChild(d);
+  });
+}
+$('custom-phrase') && document.addEventListener('DOMContentLoaded',()=>{
+  $('custom-phrase').addEventListener('input',()=>{ selectedIdx=-1; sendPhrase(); });
+});
+function sendPhrase(){
+  const p=$('custom-phrase').value.trim();
+  if(!p)return;
+  send({type:'setPhrase',phrase:p,level:currentLevel,lang:currentLang});
+}
+
+// ── Start ──
+function startRace(){
+  const p=$('custom-phrase').value.trim();
+  if(!p){alert('Выберите или введите фразу!');return;}
+  send({type:'startRace'});
+}
+
+// ── Race ──
+function renderRacePhrase(){
+  const el=$('race-phrase');el.innerHTML='';
+  const ph=state.phrase||'';
+  [...ph].forEach((ch,i)=>{
+    const s=document.createElement('span');s.className='ch';
+    if(i<typed.length)s.classList.add(typed[i]===ch?'correct':'wrong');
+    else if(i===typed.length)s.classList.add('cursor');
+    s.textContent=ch;el.appendChild(s);
+  });
+}
+
+const raceInput=$('race-input');
+raceInput.addEventListener('input',()=>{
+  if(state.phase!=='racing')return;
+  typed=raceInput.value;
+  const ph=state.phrase||'';
+  const progress=typed.length/ph.length;
+  const finished=typed===ph;
+  send({type:'progress',progress:Math.min(1,progress),finished});
+  renderRacePhrase();
+  if(finished){
+    raceInput.disabled=true;
+    clearInterval(timerInterval);
+    const rc=$('race-card');rc.classList.add('flash');
+    setTimeout(()=>rc.classList.remove('flash'),700);
+  }
+});
+
+// reset typed on new race
+function resetRace(){
+  typed='';startTime=null;clearInterval(timerInterval);
+  raceInput.value='';raceInput.disabled=false;
+  $('timer-live').textContent='0.0 с';
+}
+
+// ── Progress bars ──
+function renderProgressBars(){
+  const el=$('progress-bars');el.innerHTML='';
+  Object.entries(state.players||{}).forEach(([id,p])=>{
+    const pct=Math.round((p.progress||0)*100);
+    const isMe=id===myId;
+    const done=p.finished;
+    el.innerHTML+=`<div class="prog-row">
+      <div class="prog-label">
+        <span style="color:${p.color};font-weight:${isMe?700:400}">${p.name}${isMe?' (ты)':''}</span>
+        <span>${done?`<span class="finished-check">✓</span> ${(p.finishTime/1000).toFixed(2)}с`:(pct+'%')}
+          ${done?`<span class="wpm-badge">${p.wpm} сл/мин</span>`:''}</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${p.color}"></div></div>
+    </div>`;
+  });
+}
+
+// ── Results ──
+function renderResults(){
+  const sorted=Object.values(state.players||{})
+    .filter(p=>p.finished)
+    .sort((a,b)=>a.finishTime-b.finishTime);
+  const medals=['🥇','🥈','🥉'],cls=['gold','silver','bronze'];
+  const flag=state.lang==='ru'?'🇷🇺':'🇰🇿';
+  $('res-phrase').textContent=`${flag} Уровень ${state.level} · "${state.phrase}"`;
+  const podium=$('podium');podium.innerHTML='';
+  sorted.forEach((p,i)=>{
+    podium.innerHTML+=`<div class="result-row ${cls[i]||''}">
+      <span class="medal">${medals[i]||(i+1)+'.'}</span>
+      <span class="rname">${p.name}</span>
+      <span class="rtime">${(p.finishTime/1000).toFixed(2)} с<span class="wpm-badge">${p.wpm} сл/мин</span></span>
+    </div>`;
+  });
+
+  const btns=$('results-btns');btns.innerHTML='';
+  if(isHost){
+    btns.innerHTML=`<button class="btn btn-primary" onclick="backToLobby()">↺ В лобби</button>`;
+  } else {
+    btns.innerHTML=`<span style="font-size:14px;color:var(--muted)">Ожидание хоста...</span>`;
+  }
+  btns.innerHTML+=`<button class="btn btn-ghost" onclick="switchLobbyTab('lb');showScreen('screen-lobby')">🏆 Доска</button>`;
+}
+
+function backToLobby(){
+  resetRace();
+  send({type:'backToLobby'});
+}
+
+// ── Leaderboard ──
+function renderLeaderboard(lb){
+  const el=$('lb-content');
+  if(!lb||!lb.length){el.innerHTML='<div class="lb-empty">Пока нет результатов.</div>';return;}
+  el.innerHTML='';
+  lb.slice(0,15).forEach((r,i)=>{
+    const medal=['🥇','🥈','🥉'][i]||'';
+    const flag=r.lang==='ru'?'🇷🇺':'🇰🇿';
+    const lvlCol=r.level==='A'?'var(--a)':r.level==='B'?'var(--b)':'var(--c)';
+    el.innerHTML+=`<div class="lb-row">
+      <span class="lb-rank">${medal||i+1}</span>
+      <span class="lb-name">${r.name}</span>
+      <span style="font-size:11px;font-weight:700;color:${lvlCol}">${flag}${r.level}</span>
+      <span class="lb-score">${(r.time/1000).toFixed(2)}с</span>
+      <span class="lb-wpm">${r.wpm} сл/мин</span>
+      <span class="lb-info">${r.date}</span>
+    </div>`;
+  });
+}
+
+// hook up custom-phrase input after DOM ready
+window.addEventListener('load',()=>{
+  $('custom-phrase').addEventListener('input',sendPhrase);
+  renderPhraseGrid();
+});
+</script>
+</body>
+</html>
